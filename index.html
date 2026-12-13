@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>THIEN SYSTEM - PREMIUM</title>
+    <script src="https://cdn.jsdelivr.net/npm/@fingerprintjs/fingerprintjs@3/dist/fp.min.js"></script>
+    <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', sans-serif; margin: 0; padding: 0; }
+        
+        body {
+            background-color: #050505; color: #fff; min-height: 100vh; padding: 20px;
+            background-image: url('https://cdn.phototourl.com/anon/2026-12-13-b59226b9-46d0-418f-b83b-e4ea8e53ded9.gif');
+            background-size: cover; background-position: center; background-attachment: fixed;
+            display: flex; justify-content: center; align-items: center;
+        }
+        body::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.8); z-index: -1; }
+
+        /* Màn hình chờ */
+        #splash { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; display: flex; justify-content: center; align-items: center; z-index: 9999; transition: opacity 0.5s; }
+        #splash img { width: 80%; max-width: 400px; }
+
+        /* Form Đăng Nhập */
+        #login-box { background: rgba(10, 15, 12, 0.9); border: 1px solid #00ff88; border-radius: 20px; width: 100%; max-width: 400px; padding: 30px; box-shadow: 0 0 40px rgba(0, 255, 136, 0.2); backdrop-filter: blur(10px); text-align: center;}
+        .logo-text { font-size: 28px; font-weight: 900; color: #fff; text-transform: uppercase; text-shadow: 0 0 15px #00ff88; margin-bottom: 20px;}
+        .logo-text span { color: #00ff88; }
+        input[type="text"] { width: 100%; padding: 15px; background: #000; border: 1px solid #333; color: #00ff88; border-radius: 8px; margin-bottom: 15px; text-align: center; font-weight: bold; text-transform: uppercase; outline: none; }
+        .btn { width: 100%; padding: 15px; background: #00ff88; color: #000; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; text-transform: uppercase; font-size: 16px; }
+        .error { color: #ff3333; font-size: 13px; margin-top: 10px; font-weight: bold; min-height: 15px; }
+
+        /* Phần Tool (Giao diện mới) */
+        #tool-box { display: none; width: 100%; max-width: 420px; background: rgba(15, 20, 25, 0.95); border-radius: 20px; border: 1px solid #333; padding: 20px; box-shadow: 0 0 30px rgba(0,0,0,0.5); backdrop-filter: blur(10px); }
+        
+        .section { margin-bottom: 25px; }
+        .section-header { color: #00aaff; font-size: 12px; font-weight: bold; letter-spacing: 1px; margin-bottom: 10px; text-transform: uppercase; }
+        .section-title { font-size: 16px; font-weight: bold; color: #fff; margin-bottom: 5px; display: flex; align-items: center; gap: 8px; }
+        .section-desc { font-size: 12px; color: #888; margin-bottom: 15px; line-height: 1.4; }
+
+        /* Khối Source (Nạp file) */
+        .source-box { border: 1px dashed #00aaff; border-radius: 10px; padding: 30px; text-align: center; cursor: pointer; background: rgba(0, 170, 255, 0.05); transition: 0.3s; }
+        .source-box:hover { background: rgba(0, 170, 255, 0.1); }
+        .file-info { color: #00ff88; font-size: 12px; margin-top: 10px; font-weight: bold; word-break: break-all; }
+
+        /* Khối Presets (Mẫu) */
+        .preset-btn { 
+            display: flex; align-items: center; gap: 15px; background: #111a22; border: 1px solid #223344; 
+            padding: 15px; border-radius: 10px; cursor: pointer; margin-bottom: 10px; transition: 0.3s; 
+        }
+        .preset-btn:hover { border-color: #00aaff; background: #16222e; }
+        .preset-icon { font-size: 24px; }
+        .preset-text { text-align: left; }
+        .preset-title { color: #fff; font-weight: bold; font-size: 14px; text-transform: uppercase; }
+        .preset-sub { color: #668899; font-size: 12px; margin-top: 3px; }
+        
+        /* Khối Hex Pair (Địa chỉ và Byte) */
+        .hex-input-group { display: flex; gap: 10px; margin-bottom: 10px; }
+        .hex-input { flex: 1; padding: 12px; background: #000; border: 1px solid #333; color: #00ff88; border-radius: 8px; font-family: monospace; font-size: 12px; }
+        .hex-label { color: #668899; font-size: 11px; margin-bottom: 5px; }
+
+        .btn-patch { width: 100%; padding: 16px; background: linear-gradient(90deg, #00aaff, #0055ff); color: #fff; border: none; border-radius: 10px; font-size: 16px; font-weight: 900; cursor: pointer; text-transform: uppercase; margin-top: 15px; box-shadow: 0 4px 15px rgba(0, 170, 255, 0.3); }
+        .btn-patch:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0, 170, 255, 0.5); }
+        
+        input[type="file"] { display: none; }
+    </style>
+</head>
+<body>
+
+<div id="splash"><img src="https://cdn.phototourl.com/anon/2026-12-13-365970ad-c8a7-40de-9fb6-d2e57c8254ab.gif"></div>
+
+<!-- Màn hình Đăng nhập -->
+<div id="login-box">
+    <div class="logo-text">THIEN <span>MOD</span></div>
+    <input type="text" id="keyInput" placeholder="NHẬP KEY BẢN QUYỀN...">
+    <button class="btn" onclick="checkKey()">XÁC THỰC KEY</button>
+    <div class="error" id="errorMsg"></div>
+</div>
+
+<!-- Màn hình Tool (Giao diện giống ảnh) -->
+<div id="tool-box">
+    
+    <!-- 01 / SOURCE -->
+    <div class="section">
+        <div class="section-header">01 / SOURCE</div>
+        <div class="section-title">📁 Chọn file gốc</div>
+        <div class="source-box" onclick="document.getElementById('fileInput').click()">
+            <div style="font-size: 24px; color: #00aaff; margin-bottom: 10px;">📄</div>
+            <div style="font-weight: bold;">Chọn file gốc</div>
+            <div id="fileInfo" class="file-info">Chưa chọn file</div>
+        </div>
+        <input type="file" id="fileInput" onchange="handleFileSelect(event)">
+    </div>
+
+    <!-- 02 / PRESETS -->
+    <div class="section">
+        <div class="section-header">02 / PRESETS</div>
+        <div class="section-title">📦 NẠP MẪU HEX</div>
+        <div class="section-desc">Chạm một mẫu là code TÌM/THAY thật được tự động đưa vào công cụ và lưu vào danh sách mẫu để dùng lại.</div>
+        
+        <div class="preset-btn" onclick="loadPreset('AimDrag')">
+            <div class="preset-icon">🎯</div>
+            <div class="preset-text">
+                <div class="preset-title">NẠP MẪU AIM DRAG</div>
+                <div class="preset-sub">Nạp code Aim Drag vào ô HEX</div>
+            </div>
+        </div>
+
+        <div class="preset-btn" onclick="loadPreset('AimBung')">
+            <div class="preset-icon">🛰️</div>
+            <div class="preset-text">
+                <div class="preset-title">NẠP MẪU AIM BỤNG</div>
+                <div class="preset-sub">Nạp code Aim Bụng vào ô HEX</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 03 / HEX PAIR -->
+    <div class="section">
+        <div class="section-header">03 / HEX PAIR</div>
+        <div class="section-title">⚙️ Cặp HEX cần tìm và thay</div>
+        
+        <div class="hex-input-group">
+            <div style="flex: 1;">
+                <div class="hex-label">Địa chỉ (Offset)</div>
+                <input type="text" id="hexAddress" class="hex-input" value="0x7148" readonly>
+            </div>
+        </div>
+        <div>
+            <div class="hex-label">Mã HEX (Bytes)</div>
+            <textarea id="hexBytes" class="hex-input" style="width: 100%; height: 80px; resize: none;"></textarea>
+        </div>
+
+        <button class="btn-patch" onclick="patchFile()">PATCH NGAY</button>
+        <a id="downloadBtn" class="btn" style="display: none; background: #00ff88; margin-top: 10px; text-decoration: none;">TẢI FILE ĐÃ PATCH</a>
+    </div>
+
+</div>
+
+<script>
+    const API_URL = "https://nhien-api.onrender.com"; 
+    
+    // MÃ HEX CỦA TỪNG CHỨC NĂNG
+    const PRESETS = {
+        'AimDrag': "31 69 74 EB 89 29 C5 BE 16 DC 98 BD BB 82 97 B4 00 00 00 00 BF B2 2F 3F 43 32 73 36 66 03 7B 35 72 1C C7 3F 72 1C C7 3F 72 1C C7 3F 10 00 00 00 62 6F 6E 65 5F 48 65 61 64 00 00 00 00 00 00 00 23 AA A6 B8 B2 F7 1F A4",
+        'AimBung': "31 69 74 EB 07 91 5A BC 0A 57 66 BB 1E 21 48 BA 2A C2 CF 3B EE A3 42 40 E8 B1 17 3D E3 99 7F 3F 72 1C C7 3F 72 1C C7 3F 72 1C C7 3F 10 00 00 00 62 6F 6E 65 5F 48 65 61 64 00 00 00 00 00 00 00 23 AA A6 B8 B2 F7 1F A4"
+    };
+
+    let deviceFingerprint = null;
+    let currentKey = "";
+    let currentFileBuffer = null;
+    let currentFileName = "";
+    let checkInterval = null;
+
+    // 1. Lấy mã thiết bị
+    (async () => {
+        try {
+            const fpPromise = FingerprintJS.load();
+            const fp = await fpPromise;
+            const result = await fp.get();
+            deviceFingerprint = result.visitorId;
+        } catch (e) { deviceFingerprint = "UNKNOWN_DEVICE"; }
+    })();
+
+    // 2. Hàm check Key
+    async function checkKey() {
+        const keyInput = document.getElementById('keyInput').value.trim().toUpperCase();
+        const errorMsg = document.getElementById('errorMsg');
+        
+        if (!keyInput) return errorMsg.innerText = "Vui lòng nhập Key!";
+        if (!keyInput.startsWith("THIEN")) return errorMsg.innerText = "Key phải bắt đầu bằng THIEN!";
+        if (!deviceFingerprint) return errorMsg.innerText = "Đang lấy mã thiết bị, chờ xíu...";
+
+        errorMsg.innerText = "Đang kiểm tra...";
+        
+        try {
+            const res = await fetch(`${API_URL}/auth`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ key: keyInput, fingerprint: deviceFingerprint })
+            });
+            const data = await res.json();
+
+            if (data.success) {
+                currentKey = keyInput;
+                document.getElementById('login-box').style.display = 'none';
+                document.getElementById('tool-box').style.display = 'block';
+                
+                if (checkInterval) clearInterval(checkInterval);
+                checkInterval = setInterval(checkKeyStatus, 10000); 
+            } else {
+                errorMsg.innerText = data.message;
+            }
+        } catch (e) {
+            errorMsg.innerText = "Lỗi kết nối Server! Đợi 30s khởi động lại rồi thử.";
+        }
+    }
+
+    // 3. Kiểm tra hạn liên tục
+    async function checkKeyStatus() {
+        if (!currentKey) return;
+        try {
+            const res = await fetch(`${API_URL}/auth`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ key: currentKey, fingerprint: deviceFingerprint })
+            });
+            const data = await res.json();
+            
+            if (!data.success) {
+                clearInterval(checkInterval);
+                alert("⚠️ " + data.message);
+                document.getElementById('login-box').style.display = 'block';
+                document.getElementById('tool-box').style.display = 'none';
+                document.getElementById('errorMsg').innerText = data.message;
+                document.getElementById('keyInput').value = "";
+                currentKey = "";
+            }
+        } catch(e) {}
+    }
+
+    // 4. Nạp mẫu HEX
+    function loadPreset(presetName) {
+        if (PRESETS[presetName]) {
+            document.getElementById('hexBytes').value = PRESETS[presetName];
+            document.getElementById('downloadBtn').style.display = 'none'; // Ẩn nút tải nếu đổi mẫu
+        }
+    }
+
+    // 5. Xử lý File
+    function handleFileSelect(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        currentFileName = file.name;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            currentFileBuffer = e.target.result;
+            document.getElementById('fileInfo').innerText = `Đã nạp: ${file.name} (${(file.size/1024).toFixed(2)} KB)`;
+        };
+        reader.readAsArrayBuffer(file); 
+    }
+
+    // 6. Hàm Patch (Ghi đè Byte)
+    function patchFile() {
+        if (!currentFileBuffer) return alert("Vui lòng chọn file gốc trước!");
+        
+        const addressStr = document.getElementById('hexAddress').value;
+        const hexBytesStr = document.getElementById('hexBytes').value;
+
+        if (!hexBytesStr) return alert("Vui lòng nạp mẫu HEX trước!");
+
+        // Chuyển địa chỉ Hex (0x...) sang số nguyên
+        const patchAddress = parseInt(addressStr, 16);
+        
+        try {
+            const fileBytes = new Uint8Array(currentFileBuffer);
+            // Lọc bỏ khoảng trắng và xuống dòng trong chuỗi Hex
+            const patchBytes = new Uint8Array(hexBytesStr.replace(/\s+/g, '').match(/.{1,2}/g).map(byte => parseInt(byte, 16)));
+
+            if (patchAddress + patchBytes.length > fileBytes.length) {
+                return alert("Lỗi: Địa chỉ Patch vượt quá dung lượng file!");
+            }
+
+            for (let i = 0; i < patchBytes.length; i++) {
+                fileBytes[patchAddress + i] = patchBytes[i];
+            }
+
+            const patchedBlob = new Blob([fileBytes], { type: 'application/octet-stream' });
+            const downloadUrl = URL.createObjectURL(patchedBlob);
+            
+            const a = document.getElementById('downloadBtn');
+            a.href = downloadUrl;
+            a.download = currentFileName; 
+            a.style.display = 'block';
+            a.innerText = "TẢI FILE ĐÃ PATCH";
+
+            alert("✅ PATCH THÀNH CÔNG! Bấm nút Tải Về để lấy file.");
+        } catch (error) {
+            alert("❌ LỖI: " + error.message);
+        }
+    }
+
+    // Ẩn Splash
+    setTimeout(() => {
+        const splash = document.getElementById('splash');
+        splash.style.opacity = '0';
+        setTimeout(() => splash.style.display = 'none', 500);
+    }, 2000);
+</script>
+</body>
+</html>
